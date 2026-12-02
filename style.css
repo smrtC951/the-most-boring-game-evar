@@ -1,0 +1,15 @@
+button {
+	cursor: pointer;
+}
+
+.menuDiv {
+	display: block;
+}
+
+.gameDiv {
+	display: none;
+}
+
+.endingDiv {
+	display: none;
+}
