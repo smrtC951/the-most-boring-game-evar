@@ -17,3 +17,17 @@ button {
 .endingListDiv {
 	display: none;
 }
+
+/* thingy */
+.subtitle {
+	cursor: pointer;
+}
+
+#contextMenu {
+	position: fixed;
+	left: 0;
+	top: 0;
+}
+#contextMenu button {
+	background-color: #777;
+}

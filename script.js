@@ -13,12 +13,14 @@ const endingDesc = document.getElementById("endingDesc");
 // defines (values)
 let isGame = false;
 let currentPrompt = "";
+let isContextMenu = false;
+let currentSection = "";
 
 // defines (local values)
 let gottenEndings = loadData("gottenEndings", []);
 let endingsAmount = gottenEndings.length;
 
-// tables
+// tables n other stuff
 const endingList = [
 	{
 		name: "button",
@@ -35,6 +37,14 @@ const endingList = [
 	{
 		name: "burger",
 		desc: "mmm chezburger",
+	},
+	{
+		name: "buttonseption",
+		desc: "god there's so many buttons",
+	},
+	{
+		name: "webi",
+		desc: "i wonder where did this come from",
 	}
 ]
 
@@ -43,7 +53,16 @@ const promptList = [
 	{promp: "burger"},
 	{promp: "website"},
 	{promp: "game"},
+	{promp: "webi 9"},
+	{promp: "train"},
+	{promp: "osage"},
 ]
+
+const contextMenuType = `
+	<div id="contextMenu" class="normalContext">
+		<button>Inspect?</button>
+	</div>
+`;
 
 // functions
 function saveData(key, data) {
@@ -84,8 +103,11 @@ function showEnding(ending) {
 	
 	endingTitle.innerHTML = `${selectedEnding.name} ending`;
 	endingDesc.innerHTML = selectedEnding.desc;
-	if (!gottenEndings.includes(ending)) {
-		gottenEndings.push(ending);
+	if (!gottenEndings.some(item => item.name === ending)) {
+		gottenEndings.push({
+			name: selectedEnding.name,
+			desc: selectedEnding.desc
+		});
 		saveData("gottenEndings", gottenEndings);
 	}
 }
@@ -100,14 +122,14 @@ function listEndings() {
 		const itemDiv = document.createElement("div");
 		
 		itemDiv.innerHTML = `
-			<h2>${item} ending</h2>
-			<p>description here</p>
+			<h2>${item.name} ending</h2>
+			<p>${item.desc}</p>
 			<hr>
 		`;
 		list.appendChild(itemDiv);
 	}
 	
-	counter.textContent = `You have ${gottenEndings.length}/${endingList.length}`;
+	counter.textContent = `You have ${gottenEndings.length}/${endingList.length} (endings you got will only appear. good luck)`;
 }
 
 function checkPrompt() {
@@ -122,6 +144,18 @@ function checkPrompt() {
 		console.log("website");
 	} else if (currentPrompt === "game") {
 		changeGameDiv("gameMenu");
+	} else if (currentPrompt === "webi 9") {
+		const answer = confirm("you sure?");
+		if (answer) {
+			showEnding("webi");
+		} else {
+			alert("ok buddy");
+			changeGameDiv("search");
+		}
+	} else if (currentPrompt === "train") {
+		window.location.href = "https://en.wikipedia.org/wiki/Train";
+	} else if (currentPrompt === "osage") {
+		alert("osage-chan");
 	}
 }
 
@@ -129,10 +163,9 @@ function changeGameDiv(keyword) {
 	if (!keyword) return console.error("no keyword!");
 	if (keyword === "search") {
 		gameDiv.replaceChildren();
-		const searchBar = document.createElement("input");
-		searchBar.type = "search";
-		searchBar.id = "searchBar";
-		gameDiv.appendChild(searchBar);
+		gameDiv.innerHTML = `
+			<input type="search" id="searchBar">
+		`;
 		searchBar.onsearch = function() {
 			currentPrompt = searchBar.value.toLowerCase().trim();
 			
@@ -147,25 +180,31 @@ function changeGameDiv(keyword) {
 		}
 	} else if (keyword === "gameMenu") {
 		gameDiv.replaceChildren();
-		
-		const title = document.createElement("h1");
-		const subtitle = document.createElement("p");
-		const hr = document.createElement("hr");
-		const playBtn = document.createElement("button");
-		
-		// title // subtitle // hr
-		title.textContent = "THE GAME OF GAME";
-		subtitle.textContent = "this is the game of games.";
-		subtitle.id = "subtitle";
-		// btn
-		playBtn.innerHTML = "PLAY";
-		playBtn.id = "playBtn";
-		// appendChild
-		gameDiv.appendChild(title);
-		gameDiv.appendChild(subtitle);
-		gameDiv.appendChild(hr);
-		gameDiv.appendChild(playBtn);
+		gameDiv.innerHTML = `
+			<h1>THE GAME OF GAME</h1>
+			<p id="subtitle">this is the game of the game</p>
+			<hr>
+			<button id="plyBtn">PLAY</button>
+		`;
+	} else if (keyword === "theGame") {
+		gameDiv.replaceChildren();
+		gameDiv.innerHTML = `
+			<button id="anotherOne">yes i am butt</button>
+		`;
 	}
+}
+
+function contextMenu() {
+	isContextMenu = !isContextMenu;
+	
+	if (isContextMenu) {
+		document.body.insertAdjacentHTML("beforeend", contextMenuType);
+	} else {
+		const thing = document.getElementById("contextMenu");
+		if (thing) thing.remove();
+	}
+	
+	console.log(isContextMenu);
 }
 
 // document
@@ -178,11 +217,21 @@ document.addEventListener("click", function(event) {
 		menuDiv.style.display = "none";
 		endingListDiv.style.display = "block";
 		listEndings();
+	} else if (event.target.id === "backBtn") {
+		endingListDiv.style.display = "none";
+		menuDiv.style.display = "block";
 	} else if (event.target.id === "buton") {
 		showEnding("button");
 	} else if (event.target.id === "searchBar") {
 		console.log("what will you search on this very game? :)");
+	} else if (event.target.id === "plyBtn") {
+		changeGameDiv("theGame");
+	} else if (event.target.id === "subtitle") {
+		console.log("what the fuck");
+	} else if (event.target.id === "anotherOne") {
+		showEnding("buttonseption");
 	}
+	if (isContextMenu) contextMenu();
 })
 document.addEventListener("keydown", function(event) {
 	if (event.key) {
@@ -192,6 +241,16 @@ document.addEventListener("keydown", function(event) {
 			changeGameDiv("search");
 		}
 	}
+})
+document.addEventListener("contextmenu", function(e) {
+	e.preventDefault();
+	contextMenu();
+	
+	const thing = document.getElementById("contextMenu");
+	if (!thing) return;
+	
+	thing.style.left = `${e.clientX}px`;
+	thing.style.top = `${e.clientY}px`;
 })
 
 console.log(gottenEndings);
